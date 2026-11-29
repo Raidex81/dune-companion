@@ -1,0 +1,24 @@
+/* Dune Companion — the page around the companion: a sand-and-night look, the
+   update banner, the credits. Everything else is dune.css (from Riftgate). */
+:root {
+    --amethyst: #d9a75f; --amethyst-soft: #e8c48a; --rift-pink: #e0763c; --energy: linear-gradient(135deg, #e0a050, #c8642c);
+    --void: #0d0a07; --nebula: #14100b; --nebula-2: #1c1710; --nebula-3: #262017;
+    --line: #3a2c1c; --line-strong: #5c4528;
+    --starlight: #f3e6cf; --starlight-2: #d8c6a6; --dust: #a8957a; --dust-2: #7a6a55; --hi: #fff8ec; --on-accent: #1a1008;
+}
+html, body { margin: 0; min-height: 100%; background:
+    radial-gradient(ellipse 120% 60% at 50% -10%, rgba(217, 167, 95, .14), transparent 60%),
+    radial-gradient(ellipse 80% 50% at 100% 100%, rgba(224, 118, 60, .08), transparent 60%), var(--void); }
+body { overflow-y: auto; }
+.view { padding: var(--s8) var(--gutter, 40px) var(--s10); max-width: var(--view-max, 1600px); margin-inline: auto; }
+.view-head { display: flex; align-items: flex-end; gap: var(--s6); margin-bottom: var(--s6); flex-wrap: wrap; }
+.view-head h1 { font-size: var(--t-3xl); }
+.view-head p { color: var(--dust); max-width: 62ch; margin-top: var(--s2); }
+.view-head .actions { margin-left: auto; display: flex; gap: var(--s2); flex-wrap: wrap; }
+.dc-update { position: sticky; top: 0; z-index: 50; display: flex; gap: var(--s3); align-items: center; padding: 10px var(--s6);
+    background: linear-gradient(90deg, #3a2a14, #2a1e10); border-bottom: 1px solid rgba(217, 167, 95, .45); color: #f3e3c5; }
+.dc-update .grow { flex: 1; }
+.dc-update svg { width: 18px; height: 18px; color: var(--amethyst); }
+.dc-foot { display: flex; flex-wrap: wrap; gap: var(--s4); justify-content: space-between; align-items: center; max-width: var(--view-max, 1600px);
+    margin: 0 auto; padding: var(--s4) var(--gutter, 40px) var(--s8); font-size: var(--t-xs); color: var(--dust); }
+.linkish { background: none; border: 0; padding: 0; font: inherit; color: var(--amethyst-soft); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }

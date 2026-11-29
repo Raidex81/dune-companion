@@ -1,0 +1,102 @@
+{
+  "name": "dune-companion",
+  "productName": "Dune Companion",
+  "version": "1.0.0",
+  "description": "An unofficial companion for Dune: Awakening: builds, weapons and armour with every Mk level and the best augments, where each piece drops, dungeons and boss fights, and the best skills. From the Dune: Awakening Community Wiki.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node tests/dune.test.js",
+    "dist": "electron-builder --publish never"
+  },
+  "author": "Raidex81",
+  "license": "GPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Raidex81/dune-companion.git"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9"
+  },
+  "devDependencies": {
+    "electron": "^44.0.0",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.raidex81.dunecompanion",
+    "productName": "Dune Companion",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "engine/**/*",
+      "services/**/*",
+      "src/**/*",
+      "build/icon.png",
+      "build/icon.ico",
+      "package.json"
+    ],
+    "protocols": [
+      {
+        "name": "Dune Companion",
+        "schemes": [
+          "dune-companion"
+        ]
+      }
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false,
+      "resetAdHocDarwinSignature": true
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Raidex81",
+      "repo": "dune-companion",
+      "releaseType": "draft"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico",
+      "artifactName": "Dune-Companion-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Dune Companion",
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.games",
+      "icon": "build/icon.png",
+      "artifactName": "Dune-Companion-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "sign": false
+    }
+  }
+}
