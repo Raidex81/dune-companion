@@ -4,7 +4,8 @@ rem First create the repository on GitHub: github.com/new, name "dune-companion"
 rem leave "Add a README" unticked (it must be empty). Then double-click this file.
 cd /d "%~dp0\.."
 if exist .git (
-  echo This folder is already connected to GitHub.
+  echo This folder is already connected to GitHub. Making sure the code is uploaded...
+  git push -u origin main || goto :err
   git remote -v
   pause
   exit /b

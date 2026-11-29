@@ -10,7 +10,7 @@ call npm.cmd version %V% --no-git-tag-version --allow-same-version >nul || goto 
 git add -A || goto :err
 git commit -m "Dune Companion %V%" --allow-empty || goto :err
 git tag v%V% || goto :err
-git push || goto :err
+git push -u origin main || goto :err
 git push origin v%V% || goto :err
 echo.
 echo Done. GitHub is checking and building Dune Companion %V% (about 10 minutes).
