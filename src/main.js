@@ -9,19 +9,18 @@ import view from "./companion.js";
 
 const lang = () => store.pref("dune:lang", null) || (/^pt/i.test(navigator.language || "") ? "pt" : "en");
 
-// a new version: you choose when it downloads and when it installs (the Companion restarts)
+// a new version installs by itself when the Companion closes (on a Mac: a link to the download)
 function updateBanner() {
     const bar = document.getElementById("update");
     const show = (...kids) => { clear(bar).append(...kids); bar.hidden = false; localize(bar, lang()).catch(() => {}); };
-    on("dc-update-available", ({ version, manual }) => show(icon("download"), h("span.grow", null, `Version ${version} of the Companion is out.`),
-        manual ? h("button.btn.primary", { type: "button", onclick: () => openExternal("https://github.com/Raidex81/dune-companion/releases/latest") }, "Download")
-            : h("button.btn.primary", { type: "button", onclick: () => { show(h("span.grow", null, "Downloading the update… 0%")); call("dc-update-download"); } }, "Update"),
+    on("dc-update-available", ({ version }) => show(icon("download"), h("span.grow", null, `Version ${version} of the Companion is out.`),
+        h("button.btn.primary", { type: "button", onclick: () => openExternal("https://github.com/Raidex81/dune-companion/releases/latest") }, "Download"),
         h("button.btn.ghost", { type: "button", onclick: () => { bar.hidden = true; } }, "Later")));
-    on("dc-update-progress", (n) => { const s = bar.querySelector(".grow"); if (s && !bar.hidden) s.textContent = `Downloading the update… ${n}%`; });
-    on("dc-update-ready", () => show(icon("check"), h("span.grow", null, "The update is ready. The Companion restarts to install it."),
-        h("button.btn.primary", { type: "button", onclick: () => call("dc-update-install") }, "Restart and update"),
-        h("button.btn.ghost", { type: "button", onclick: () => { bar.hidden = true; } }, "Later")));
-    on("dc-update-error", () => { if (!bar.hidden) show(icon("alert"), h("span.grow", null, "The update couldn't be downloaded. It will be offered again later.")); });
+    const ready = (v) => show(icon("check"), h("span.grow", null, v ? `Version ${v} is ready. It installs by itself when you close the Companion.` : "The update is ready. It installs by itself when you close the Companion."),
+        h("button.btn.primary", { type: "button", onclick: () => call("dc-update-install") }, "Restart now"),
+        h("button.btn.ghost", { type: "button", onclick: () => { bar.hidden = true; } }, "Close"));
+    on("dc-update-ready", (p) => ready(p && p.version));
+    call("dc-update-ready-get").then((v) => { if (v) ready(v); }).catch(() => {});
 }
 
 (async function start() {

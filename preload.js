@@ -4,7 +4,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 const INVOKE = new Set(["r2-dune-data", "r2-dune-craft", "r2-dune-video", "r2-dune-video-wrong",
-    "dc-prefs-get", "dc-prefs-set", "dc-open-external", "dc-version", "dc-update-download", "dc-update-install"]);
+    "dc-prefs-get", "dc-prefs-set", "dc-open-external", "dc-version", "dc-update-download", "dc-update-install", "dc-update-ready-get"]);
 const LISTEN = new Set(["dc-update-available", "dc-update-progress", "dc-update-ready", "dc-update-error"]);
 
 contextBridge.exposeInMainWorld("companion", {

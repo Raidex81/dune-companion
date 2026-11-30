@@ -73,15 +73,20 @@ require("./engine/dune").register(ipcMain, {
     }
 });
 
-// ---- Updates from GitHub releases: you see the new version and choose when to install ----
-autoUpdater.autoDownload = false;
-autoUpdater.autoInstallOnAppQuit = false;
+// ---- Updates from GitHub releases ----
+// Like Riftgate and Yliop: on Windows the update downloads in the background and installs itself,
+// silently, when the Companion closes (or straight away with "Restart now"). A Mac build isn't
+// signed, so macOS won't let it replace itself: there the banner links to the download.
+const MANUAL = process.platform === "darwin";
+autoUpdater.autoDownload = !MANUAL;
+autoUpdater.autoInstallOnAppQuit = !MANUAL;
 const tell = (channel, payload) => { if (win && !win.isDestroyed()) win.webContents.send(channel, payload); };
-// a Mac build isn't signed, so macOS won't let it replace itself: there the banner links to the download
-autoUpdater.on("update-available", (info) => tell("dc-update-available", { version: info.version, manual: process.platform === "darwin" }));
+let updateReady = null;
+autoUpdater.on("update-available", (info) => { if (MANUAL) tell("dc-update-available", { version: info.version, manual: true }); });
 autoUpdater.on("download-progress", (p) => tell("dc-update-progress", Math.round(p.percent)));
-autoUpdater.on("update-downloaded", () => tell("dc-update-ready"));
-autoUpdater.on("error", (err) => { console.error("[updater]", err.message || err); tell("dc-update-error", String(err.message || err).slice(0, 200)); });
+autoUpdater.on("update-downloaded", (info) => { updateReady = info.version; tell("dc-update-ready", { version: info.version }); });
+autoUpdater.on("error", (err) => { console.error("[updater]", err.message || err); });
+ipcMain.handle("dc-update-ready-get", () => updateReady);
 ipcMain.handle("dc-update-download", () => autoUpdater.downloadUpdate().then(() => true).catch(() => false));
 ipcMain.handle("dc-update-install", () => { autoUpdater.quitAndInstall(true, true); return true; });
 function checkForUpdates(attempt = 1) {
