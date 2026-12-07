@@ -4,6 +4,8 @@ An unofficial companion for **Dune: Awakening**, for Windows and macOS. It used 
 inside [Riftgate](https://github.com/Raidex81/riftgate), and is now its own app. Riftgate opens it
 from its Dune: Awakening shortcut, and lists it in Applications.
 
+![The Dune Companion: weapons ranked by sustained damage, from the Dune: Awakening Community Wiki](screenshots/weapons.jpg)
+
 - **Builds** on an equipment screen like the game's: the eight-slot wheel, your gear in two columns
   and on the character. Save as many as you like. Hover a piece for its stats, and its hammer for
   what it takes to craft.
@@ -24,10 +26,33 @@ from its Dune: Awakening shortcut, and lists it in Applications.
 Everything comes from the [Dune: Awakening Community Wiki](https://awakening.wiki) (CC BY-NC-SA 4.0),
 and the Companion follows it as the wiki is updated. Not made or endorsed by Funcom.
 
+| | |
+|---|---|
+| ![Your build on an equipment screen like the game's](screenshots/loadout.jpg) | ![Armour ranked by protection](screenshots/armour.jpg) |
+| **Loadout**: your build on an equipment screen like the game's, and what to farm for it. | **Armour**, best first, for each slot. |
+
+![A dungeon: its hazard, the gear that suits it and its boss](screenshots/dungeons.jpg)
+
 ## Download
 
-[Latest release](https://github.com/Raidex81/dune-companion/releases/latest):
-Windows = `Dune-Companion-Setup-x.y.z.exe`; Mac = the `.dmg` (arm64 for Apple chips, x64 for Intel).
+| Computer | File |
+|---|---|
+| Windows 10/11 | `Dune-Companion-Setup-x.y.z.exe` |
+| Mac with Apple chip (M1 or newer) | the `.dmg` with `arm64` in its name |
+| Mac with Intel chip | the `.dmg` with `x64` in its name |
+
+**👉 [Download the latest version](https://github.com/Raidex81/dune-companion/releases/latest)** (under
+**Assets**, pick the file for your computer). With Dune: Awakening in your Riftgate Library, Riftgate's
+Dune: Awakening page downloads it for you.
+
+- **Windows, first install:** Windows may show "Windows protected your PC", because the app isn't
+  digitally signed yet. Click **More info › Run anyway**. It only happens once.
+- **Mac, first install:** open the `.dmg`, drag the app into Applications, and the first time
+  **right-click › Open**.
+- **Updates:** on Windows each new version downloads in the background and installs when you close the
+  Companion, with nothing to do. On a Mac, a banner links to the new version.
+- **Your builds** stay on your computer (`prefs.json` in the app's data folder) and are never sent
+  anywhere. There's no account.
 
 ## How it works
 
