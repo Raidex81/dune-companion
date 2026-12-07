@@ -18,7 +18,7 @@ const pageUrl = (title) => `${WIKI}/${encodeURIComponent(String(title).replace(/
 const tagsOf = (s) => { try { const t = JSON.parse(s || "[]"); return Array.isArray(t) ? t : []; } catch (e) { return []; } };
 const num = (v) => (typeof v === "number" && isFinite(v) ? v : null);
 const round = (v, d = 1) => (v == null ? null : Math.round(v * 10 ** d) / 10 ** d);
-const pretty = (s) => String(s || "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^Smg$/i, "SMG").replace(/^SMG$/, "SMG");
+const pretty = (s) => String(s || "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^Smg$/i, "SMG");
 const TIER_WORDS = ["Standard", "Artisan", "House", "Adept", "Regis"];
 // "Regis Karpov 38" -> "Karpov 38": the weapon all its Mk versions share
 const familyOf = (name) => String(name).replace(new RegExp(`^(${TIER_WORDS.join("|")})\\s+`), "").replace(/\s+Mk\s?\d$/i, "").trim();
@@ -297,7 +297,7 @@ function farmList(wants, pages) {
 // [{ title, applies: "melee" | "ranged" | "garment" | "all" | "<weapon family>", found, places, augments: [{ name, image, grades: [{ grade, effects: [{ stat, lo, hi, unit, text }] }] }] }]
 function effectOf(text) {
     const t = plain(text).replace(/\s+/g, " ").trim();
-    const m = /^(.*?)\s*([+-−]?\d+(?:\.\d+)?)\s*(%?)(?:\s*to\s*([+-−]?\d+(?:\.\d+)?)\s*%?)?$/.exec(t);
+    const m = /^(.*?)\s*([+\-−]?\d+(?:\.\d+)?)\s*(%?)(?:\s*to\s*([+\-−]?\d+(?:\.\d+)?)\s*%?)?$/.exec(t);
     if (!m || !m[1]) return t ? { stat: t, lo: null, hi: null, unit: "", text: t } : null;
     const n = (v) => Number(String(v).replace("−", "-"));
     return { stat: m[1].replace(/[:\s]+$/, ""), lo: n(m[2]), hi: m[4] != null ? n(m[4]) : n(m[2]), unit: m[3] || "", text: t };
