@@ -26,6 +26,21 @@ else app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.res
 if (process.defaultApp) { if (process.argv.length >= 2) app.setAsDefaultProtocolClient(PROTOCOL, process.execPath, [path.resolve(process.argv[1])]); }
 else app.setAsDefaultProtocolClient(PROTOCOL);
 
+// ---- Who may ask: only the Companion's own page (main frame, served on 127.0.0.1) ----
+let port = 0;
+const PAGE = () => `http://127.0.0.1:${port}/`;
+function fromPage(event) {
+    const f = event && event.senderFrame;
+    return !!(port && f && f.parent === null && typeof f.url === "string" && f.url.startsWith(PAGE()));
+}
+// every handler, the Companion's own and the shared engine's, refuses anything else
+const ipc = {
+    handle: (channel, fn) => ipcMain.handle(channel, (event, ...args) => {
+        if (!fromPage(event)) throw new Error(`Not allowed: ${channel}`);
+        return fn(event, ...args);
+    })
+};
+
 // ---- Your settings and builds (prefs.json in the data folder) ----------------------
 const PREFS = () => data.file("prefs.json");
 function readPrefs() {
@@ -44,8 +59,8 @@ function readPrefs() {
     data.writeJson(PREFS(), out);
     return out;
 }
-ipcMain.handle("dc-prefs-get", () => readPrefs());
-ipcMain.handle("dc-prefs-set", (event, { key, value } = {}) => {
+ipc.handle("dc-prefs-get", () => readPrefs());
+ipc.handle("dc-prefs-set", (event, { key, value } = {}) => {
     if (typeof key !== "string" || !/^[\w:.-]{1,60}$/.test(key)) return false;
     const json = JSON.stringify(value === undefined ? null : value);
     if (json.length > 200000) return false;
@@ -53,14 +68,14 @@ ipcMain.handle("dc-prefs-set", (event, { key, value } = {}) => {
     if (value === null || value === undefined) delete p[key]; else p[key] = value;
     return data.writeJson(PREFS(), p);
 });
-ipcMain.handle("dc-open-external", (event, url) => {
+ipc.handle("dc-open-external", (event, url) => {
     if (typeof url === "string" && /^https:\/\//i.test(url)) shell.openExternal(url);
     return true;
 });
-ipcMain.handle("dc-version", () => app.getVersion());
+ipc.handle("dc-version", () => app.getVersion());
 
 // ---- The companion: the wiki's data and the boss videos ----------------------------
-require("./engine/dune").register(ipcMain, {
+require("./engine/dune").register(ipc, {
     // { duration: "medium" } keeps to 4-20 minute videos (guides, not hours-long streams); { order: "viewCount" } the most watched first
     youtubeSearch: async (q, { duration, order } = {}) => {
         const params = { part: "snippet", maxResults: "10", type: "video", videoEmbeddable: "true", q };
@@ -86,9 +101,9 @@ autoUpdater.on("update-available", (info) => { if (MANUAL) tell("dc-update-avail
 autoUpdater.on("download-progress", (p) => tell("dc-update-progress", Math.round(p.percent)));
 autoUpdater.on("update-downloaded", (info) => { updateReady = info.version; tell("dc-update-ready", { version: info.version }); });
 autoUpdater.on("error", (err) => { console.error("[updater]", err.message || err); });
-ipcMain.handle("dc-update-ready-get", () => updateReady);
-ipcMain.handle("dc-update-download", () => autoUpdater.downloadUpdate().then(() => true).catch(() => false));
-ipcMain.handle("dc-update-install", () => { autoUpdater.quitAndInstall(true, true); return true; });
+ipc.handle("dc-update-ready-get", () => updateReady);
+ipc.handle("dc-update-download", () => autoUpdater.downloadUpdate().then(() => true).catch(() => false));
+ipc.handle("dc-update-install", () => { autoUpdater.quitAndInstall(true, true); return true; });
 function checkForUpdates(attempt = 1) {
     if (!app.isPackaged) return;
     autoUpdater.checkForUpdates().catch(() => { if (attempt < 3) setTimeout(() => checkForUpdates(attempt + 1), 15000 * attempt); });
@@ -97,10 +112,14 @@ function checkForUpdates(attempt = 1) {
 // ---- The page, from a small server on this PC only ------------------------------------------
 // YouTube's player refuses pages opened from a file (error 153), so the Companion is served
 // on 127.0.0.1, like Riftgate. Only the page's own files (index.html, src/, assets/) are served.
+// the same policy as index.html, sent as a header too, which also keeps other sites from framing the page
+const CSP = "default-src 'self'; img-src 'self' https: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".png": "image/png", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".woff2": "font/woff2" };
 function startServer() {
     return new Promise((resolve) => {
         const server = http.createServer((req, res) => {
+            // only the Companion's own address (no DNS rebinding from a web page), only reading
+            if (req.headers.host !== `127.0.0.1:${server.address().port}` || (req.method !== "GET" && req.method !== "HEAD")) { res.writeHead(403); return res.end(); }
             let p = "/";
             try { p = decodeURIComponent(String(req.url || "/").split("?")[0]); } catch (e) { /* bad path */ }
             if (p === "/") p = "/index.html";
@@ -109,7 +128,9 @@ function startServer() {
             if (!file.startsWith(__dirname + path.sep)) { res.writeHead(403); return res.end(); }
             fs.readFile(file, (err, body) => {
                 if (err) { res.writeHead(404); return res.end(); }
-                res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store" });
+                res.writeHead(200, { "Content-Type": TYPES[path.extname(file).toLowerCase()] || "application/octet-stream", "Cache-Control": "no-store",
+                    "X-Content-Type-Options": "nosniff", "Cross-Origin-Resource-Policy": "same-origin", "Referrer-Policy": "strict-origin-when-cross-origin",
+                    "Content-Security-Policy": CSP });
                 res.end(body);
             });
         });
@@ -118,7 +139,6 @@ function startServer() {
 }
 
 // ---- The window ---------------------------------------------------------------------------
-let port = 0;
 function createWindow() {
     win = new BrowserWindow({
         width: 1440, height: 900, minWidth: 1000, minHeight: 640,
@@ -126,7 +146,7 @@ function createWindow() {
         icon: path.join(__dirname, "build", process.platform === "win32" ? "icon.ico" : "icon.png"),
         webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true }
     });
-    win.loadURL(`http://127.0.0.1:${port}/`);
+    win.loadURL(PAGE());
     win.once("ready-to-show", () => win.show());
     // DC_SMOKE=1 (the release check on GitHub): open the page, and quit with 1 if it has an error
     if (process.env.DC_SMOKE) {
@@ -142,12 +162,21 @@ function createWindow() {
     }
     // links open in the browser, never inside the Companion
     win.webContents.setWindowOpenHandler(({ url }) => { if (/^https:\/\//i.test(url)) shell.openExternal(url); return { action: "deny" }; });
-    win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith(`http://127.0.0.1:${port}/`)) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
+    win.webContents.on("will-navigate", (e, url) => { if (!url.startsWith(PAGE())) { e.preventDefault(); if (/^https:\/\//i.test(url)) shell.openExternal(url); } });
     win.on("closed", () => { win = null; });
 }
 
+// The page asks for nothing: no camera, microphone, location, notifications...; only the video player's full screen and protected playback
+const ALLOWED_PERMISSIONS = new Set(["fullscreen", "mediaKeySystem"]);
+app.on("web-contents-created", (e, contents) => {
+    contents.on("will-attach-webview", (ev) => ev.preventDefault());   // no <webview> ever
+});
+
 app.whenReady().then(async () => {
     port = await startServer();
+    const ses = require("electron").session.defaultSession;
+    ses.setPermissionRequestHandler((wc, permission, callback) => callback(ALLOWED_PERMISSIONS.has(permission)));
+    ses.setPermissionCheckHandler((wc, permission) => ALLOWED_PERMISSIONS.has(permission));
     if (process.platform === "win32") app.setAppUserModelId(app.isPackaged ? "com.raidex81.dunecompanion" : "com.raidex81.dunecompanion.dev");
     if (process.platform !== "darwin") Menu.setApplicationMenu(null);
     createWindow();
