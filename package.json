@@ -1,7 +1,7 @@
 {
   "name": "dune-companion",
   "productName": "Dune Companion",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "An unofficial companion for Dune: Awakening: builds, weapons and armour with every Mk level and the best augments, where each piece drops, dungeons and boss fights, and the best skills. From the Dune: Awakening Community Wiki.",
   "main": "main.js",
   "scripts": {
@@ -97,6 +97,11 @@
     },
     "dmg": {
       "sign": false
+    }
+  },
+  "overrides": {
+    "electron-updater": {
+      "semver": "^7.8.6"
     }
   }
 }
